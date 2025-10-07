@@ -21,6 +21,10 @@
 #include "Keyboard.h"
 #include "window/Window.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 namespace love
 {
 namespace keyboard
@@ -112,9 +116,29 @@ Keyboard::Scancode Keyboard::getScancodeFromKey(Key key) const
 void Keyboard::setTextInput(bool enable)
 {
 	if (enable)
+	{
 		SDL_StartTextInput();
+#ifdef __EMSCRIPTEN__
+		// Call JavaScript function to show mobile keyboard
+		EM_ASM({
+			if (typeof window.SDL_StartTextInput === 'function') {
+				window.SDL_StartTextInput();
+			}
+		});
+#endif
+	}
 	else
+	{
 		SDL_StopTextInput();
+#ifdef __EMSCRIPTEN__
+		// Call JavaScript function to hide mobile keyboard
+		EM_ASM({
+			if (typeof window.SDL_StopTextInput === 'function') {
+				window.SDL_StopTextInput();
+			}
+		});
+#endif
+	}
 }
 
 void Keyboard::setTextInput(bool enable, double x, double y, double w, double h)
